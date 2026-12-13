@@ -1,0 +1,1450 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0033A0">
+<title>ЛЭТИ · Навигатор первокурсника</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.3.0/latin-400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.3.0/latin-600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.3.0/latin-700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.3.0/cyrillic-400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.3.0/cyrillic-600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.3.0/cyrillic-700.css">
+<style>
+:root{
+  --leti:#0033A0; --leti-700:#002a85; --leti-900:#001d5c;
+  --leti-50:#eef2fd; --leti-100:#dde5fa;
+  --ink:#101522; --muted:#5c6577; --line:#e4e8f1; --bg:#f5f7fc; --white:#fff;
+  --warn:#a8650a; --warn-bg:#fff6e8; --warn-line:#f2dcb2;
+  --ok:#0f7a4d; --ok-bg:#eaf7f0;
+  --danger:#c0392b;
+  --radius:16px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+  font-size:15px; line-height:1.5; -webkit-font-smoothing:antialiased;
+  -webkit-tap-highlight-color:transparent;
+}
+h1,h2,h3,h4{margin:0;line-height:1.25;letter-spacing:-.01em}
+p{margin:0}
+button{font-family:inherit}
+a{color:var(--leti)}
+
+/* ---------- Layout ---------- */
+.shell{display:block;min-height:100vh}
+.body{min-width:0}
+.topbar{
+  position:sticky;top:0;z-index:30;background:var(--leti);color:#fff;
+  display:flex;align-items:center;gap:11px;padding:11px 15px;
+  box-shadow:0 2px 14px -8px rgba(0,29,92,.8);
+}
+.topbar .mono{width:34px;height:34px;border-radius:10px;background:#fff;display:grid;place-items:center;flex:none}
+.topbar .mono svg{width:22px;height:22px}
+.topbar .t1{font-size:15px;font-weight:700;letter-spacing:-.01em}
+.topbar .t2{font-size:11.5px;opacity:.75;font-weight:500}
+.main{padding:16px 14px calc(96px + env(safe-area-inset-bottom));max-width:820px;margin:0 auto}
+
+.sidebar{display:none}
+.side-brand{display:flex;align-items:center;gap:11px;padding:6px 8px 20px}
+.side-brand .mono{width:40px;height:40px;border-radius:12px;background:#fff;display:grid;place-items:center;flex:none}
+.side-brand .mono svg{width:26px;height:26px}
+.side-brand b{display:block;color:#fff;font-size:15px;font-weight:700}
+.side-brand span{display:block;color:rgba(255,255,255,.65);font-size:11.5px}
+.side-nav{display:flex;flex-direction:column;gap:3px;overflow-y:auto}
+.side-link{
+  display:flex;align-items:center;gap:11px;padding:11px 13px;border-radius:11px;
+  color:rgba(255,255,255,.72);font-size:14.5px;font-weight:600;border:0;background:none;
+  cursor:pointer;width:100%;text-align:left;transition:.16s
+}
+.side-link:hover{background:rgba(255,255,255,.09);color:#fff}
+.side-link.active{background:rgba(255,255,255,.16);color:#fff}
+.side-link svg{width:19px;height:19px;flex:none}
+.side-note{margin-top:auto;padding:14px 10px 4px;color:rgba(255,255,255,.55);font-size:11.5px;line-height:1.45}
+
+.tabbar{
+  position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(255,255,255,.98);
+  border-top:1px solid var(--line);display:flex;overflow-x:auto;scrollbar-width:none;
+  padding-bottom:env(safe-area-inset-bottom);backdrop-filter:blur(10px)
+}
+.tabbar::-webkit-scrollbar{display:none}
+.tab{
+  flex:1 0 70px;display:flex;flex-direction:column;align-items:center;gap:3px;
+  padding:9px 4px 8px;background:none;border:0;color:#98a1b3;font-size:10.5px;font-weight:600;cursor:pointer;transition:.16s
+}
+.tab svg{width:22px;height:22px}
+.tab.active{color:var(--leti)}
+.tab.active svg{transform:translateY(-1px)}
+
+@media(min-width:980px){
+  .shell{display:grid;grid-template-columns:272px minmax(0,1fr)}
+  .sidebar{
+    display:flex;flex-direction:column;gap:4px;background:linear-gradient(180deg,#002a85,#001d5c);
+    padding:22px 16px;position:sticky;top:0;height:100vh
+  }
+  .tabbar{display:none}
+  .main{padding:30px 34px 70px;max-width:900px;margin:0}
+  .topbar{padding:13px 34px}
+}
+
+/* ---------- Screens ---------- */
+.screen{display:none}
+.screen.active{display:block;animation:fade .3s ease both}
+@keyframes fade{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+
+.screen-head{margin:4px 2px 16px}
+.eyebrow{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--leti);background:var(--leti-50);padding:5px 10px;border-radius:99px;margin-bottom:9px}
+.screen-head h1{font-size:23px;font-weight:800;margin-bottom:6px}
+.screen-head p{color:var(--muted);font-size:14px}
+@media(min-width:980px){.screen-head h1{font-size:27px}}
+
+/* ---------- Cards & atoms ---------- */
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:17px;margin-bottom:13px;box-shadow:0 1px 2px rgba(16,21,34,.03)}
+.card-title{font-size:16.5px;font-weight:700;margin-bottom:3px}
+.card-sub{color:var(--muted);font-size:13.5px;margin-bottom:13px}
+.card-sub.tight{margin-bottom:0}
+
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 18px;border-radius:12px;
+  border:1px solid transparent;font-weight:600;font-size:15px;cursor:pointer;transition:.16s;text-decoration:none;line-height:1.1
+}
+.btn svg{width:17px;height:17px;flex:none}
+.btn-primary{background:var(--leti);color:#fff;box-shadow:0 8px 18px -12px rgba(0,51,160,1)}
+.btn-primary:hover{background:var(--leti-700)}
+.btn-primary:active{transform:translateY(1px)}
+.btn-primary:disabled{opacity:.4;cursor:not-allowed;box-shadow:none;transform:none}
+.btn-soft{background:var(--leti-50);color:var(--leti)}
+.btn-soft:hover{background:var(--leti-100)}
+.btn-ghost{background:#fff;border-color:var(--line);color:var(--ink)}
+.btn-ghost:hover{border-color:#c9d2e6;background:#fbfcff}
+.btn-danger{background:#fff;border-color:#f0cfca;color:var(--danger)}
+.btn-danger:hover{background:#fdf3f2}
+.btn-block{width:100%}
+.btn-sm{padding:9px 13px;font-size:13.5px;border-radius:10px}
+.btn-row{display:flex;gap:9px;flex-wrap:wrap}
+.btn-row .btn{flex:1 1 auto}
+
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:99px;background:var(--leti-50);color:var(--leti)}
+.badge.warn{background:var(--warn-bg);color:var(--warn)}
+.badge.ok{background:var(--ok-bg);color:var(--ok)}
+.badge.grey{background:#eef1f6;color:var(--muted)}
+
+.alert{border-radius:14px;padding:14px;margin-bottom:13px;font-size:14px}
+.alert.warn{background:var(--warn-bg);border:1px solid var(--warn-line);color:#6b4408}
+.alert.blue{background:var(--leti-50);border:1px solid var(--leti-100);color:#1b3479}
+.alert b{display:block;margin-bottom:5px;font-size:14.5px}
+
+.muted{color:var(--muted)}
+.small{font-size:12.5px}
+.mt8{margin-top:8px}.mt12{margin-top:12px}.mt16{margin-top:16px}
+
+ul.clean{list-style:none;margin:0;padding:0}
+ul.clean li{position:relative;padding-left:22px;margin-bottom:10px;font-size:14.5px}
+ul.clean li::before{content:"";position:absolute;left:2px;top:8px;width:7px;height:7px;border-radius:50%;background:var(--leti)}
+ul.clean.warn li::before{background:var(--warn)}
+ol.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+ol.steps li{position:relative;padding-left:34px;margin-bottom:12px;font-size:14.5px;counter-increment:s}
+ol.steps li::before{
+  content:counter(s);position:absolute;left:0;top:0;width:24px;height:24px;border-radius:8px;
+  background:var(--leti-50);color:var(--leti);font-size:12.5px;font-weight:800;display:grid;place-items:center
+}
+
+.field{width:100%;padding:12px 13px;border:1.5px solid var(--line);border-radius:12px;font:inherit;font-size:15px;background:#fff;color:var(--ink);resize:vertical;transition:.16s}
+.field:focus{outline:none;border-color:var(--leti);box-shadow:0 0 0 3px rgba(0,51,160,.12)}
+textarea.field{min-height:88px}
+.lbl{display:block;font-size:13px;font-weight:600;margin:0 0 6px}
+.lbl span{color:var(--muted);font-weight:500}
+
+.empty{text-align:center;padding:26px 14px}
+.empty svg{width:150px;height:auto;margin-bottom:6px}
+.empty h3{font-size:16.5px;margin-bottom:6px}
+.empty p{color:var(--muted);font-size:13.5px;margin-bottom:14px}
+
+/* ---------- Consent gate ---------- */
+.gate{position:fixed;inset:0;z-index:100;background:linear-gradient(180deg,#f8fafe 0%,#e7edfb 100%);overflow-y:auto;display:flex;align-items:center;justify-content:center;padding:20px}
+.gate.hidden{display:none}
+.gate-card{width:100%;max-width:520px;background:#fff;border:1px solid var(--line);border-radius:22px;padding:24px 21px 22px;box-shadow:0 30px 70px -40px rgba(0,29,92,.7)}
+.gate-hero{width:100%;height:auto;margin-bottom:6px}
+.gate-brand{display:flex;align-items:center;gap:11px;margin-bottom:14px}
+.gate-brand .mono{width:42px;height:42px;border-radius:13px;background:var(--leti);display:grid;place-items:center;flex:none}
+.gate-brand .mono svg{width:26px;height:26px}
+.gate-brand b{display:block;font-size:16px;font-weight:800}
+.gate-brand span{display:block;font-size:12px;color:var(--muted)}
+.gate-card h1{font-size:21px;font-weight:800;margin-bottom:10px}
+.gate-card .txt{font-size:14px;color:#39414f;margin-bottom:8px}
+.gate-card .txt b{color:var(--ink)}
+.gate-list{margin:12px 0 16px}
+.gate-list li{font-size:13.5px;color:#39414f}
+.agree{display:flex;gap:11px;align-items:flex-start;padding:13px;border:1.5px solid var(--line);border-radius:13px;cursor:pointer;background:#fbfcff;margin-bottom:13px;transition:.16s}
+.agree:hover{border-color:var(--leti-100)}
+.agree.on{border-color:var(--leti);background:var(--leti-50)}
+.agree input{position:absolute;opacity:0;width:0;height:0}
+.agree .box{width:22px;height:22px;border-radius:7px;border:2px solid #c3ccdd;background:#fff;flex:none;display:grid;place-items:center;transition:.16s;margin-top:1px}
+.agree.on .box{background:var(--leti);border-color:var(--leti)}
+.agree .box svg{width:14px;height:14px;stroke:#fff;stroke-width:3;fill:none;opacity:0;transition:.16s}
+.agree.on .box svg{opacity:1}
+.agree input:focus-visible + .box{box-shadow:0 0 0 3px rgba(0,51,160,.22)}
+.agree .txt{font-size:13.5px;color:#39414f}
+
+/* checkbox rows */
+.chk{display:flex;gap:12px;align-items:flex-start;padding:12px 2px;border-top:1px dashed var(--line);cursor:pointer}
+.chk:first-of-type{border-top:0}
+.chk input{position:absolute;opacity:0;width:0;height:0}
+.chk .box{width:23px;height:23px;border-radius:8px;border:2px solid #c9d2e3;background:#fff;flex:none;display:grid;place-items:center;transition:.16s;margin-top:1px}
+.chk .box svg{width:14px;height:14px;stroke:#fff;stroke-width:3;fill:none;opacity:0;transition:.14s}
+.chk.on .box{background:var(--leti);border-color:var(--leti)}
+.chk.on .box svg{opacity:1}
+.chk input:focus-visible + .box{box-shadow:0 0 0 3px rgba(0,51,160,.22)}
+.chk .txt{font-size:14.5px;color:#2b3242}
+.chk.on .txt{color:var(--muted);text-decoration:line-through;text-decoration-color:#c3ccdd}
+
+/* ---------- Progress ---------- */
+.progress{height:8px;background:var(--leti-50);border-radius:99px;overflow:hidden;margin-bottom:14px}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--leti),#2f63d6);border-radius:99px;width:0;transition:width .45s cubic-bezier(.2,.8,.2,1)}
+.counter{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:8px}
+.counter b{color:var(--leti)}
+
+/* ---------- Test ---------- */
+.qtext{font-size:18px;font-weight:700;line-height:1.4;margin:4px 0 6px;letter-spacing:-.01em}
+.qtype{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#98a1b3;margin-bottom:8px}
+.scale{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:18px 0 8px}
+.scale button{height:54px;border-radius:13px;border:1.5px solid var(--line);background:#fff;font-size:17px;font-weight:800;color:var(--muted);cursor:pointer;transition:.15s}
+.scale button:hover{border-color:var(--leti-100);background:var(--leti-50);color:var(--leti)}
+.scale button.sel{background:var(--leti);border-color:var(--leti);color:#fff;box-shadow:0 10px 20px -12px rgba(0,51,160,1)}
+.scale-legend{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-bottom:20px;gap:10px}
+.scale-legend span{flex:1}
+.scale-legend span:last-child{text-align:right}
+
+/* ---------- Charts ---------- */
+.bar-row{margin-bottom:13px}
+.bar-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13.5px;margin-bottom:6px}
+.bar-top b{font-weight:700}
+.bar-top .val{font-variant-numeric:tabular-nums;font-weight:700;color:var(--leti);font-size:13px}
+.bar-top .val.risk{color:var(--warn)}
+.bar-track{height:11px;background:var(--leti-50);border-radius:99px;overflow:hidden}
+.bar-fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--leti),#3a6ade);transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.bar-fill.risk{background:linear-gradient(90deg,#d99a2e,#c07d13)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);margin-top:12px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+
+.pulse-chart{width:100%;height:auto;display:block}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:10px;margin-bottom:13px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px}
+.stat .v{font-size:23px;font-weight:800;color:var(--leti);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.stat .v.warn{color:var(--warn)}
+.stat .k{font-size:11.5px;color:var(--muted);margin-top:2px;line-height:1.35}
+
+/* ---------- Pulse ---------- */
+.energy-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+.energy-val{font-size:32px;font-weight:800;color:var(--leti);line-height:1;font-variant-numeric:tabular-nums}
+.energy-val small{font-size:14px;color:var(--muted);font-weight:600}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:9px;border-radius:99px;background:linear-gradient(90deg,var(--leti) var(--p,55%),var(--leti-100) var(--p,55%));outline:none;margin:16px 0 8px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:27px;height:27px;border-radius:50%;background:#fff;border:3px solid var(--leti);box-shadow:0 3px 10px rgba(0,51,160,.35);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid var(--leti);box-shadow:0 3px 10px rgba(0,51,160,.35);cursor:pointer}
+.hist-item{display:flex;gap:12px;padding:12px 0;border-top:1px dashed var(--line)}
+.hist-item:first-child{border-top:0}
+.hist-e{width:42px;height:42px;border-radius:12px;background:var(--leti-50);color:var(--leti);font-weight:800;font-size:16px;display:grid;place-items:center;flex:none}
+.hist-e.low{background:var(--warn-bg);color:var(--warn)}
+.hist-b{min-width:0;flex:1}
+.hist-b .d{font-size:12px;color:var(--muted);font-weight:600}
+.hist-b .n{font-size:14px;color:#2b3242;margin-top:2px;word-break:break-word}
+.icon-btn{background:none;border:0;color:#98a1b3;cursor:pointer;padding:6px;border-radius:8px;flex:none}
+.icon-btn:hover{background:#f2f4f9;color:var(--danger)}
+.icon-btn svg{width:17px;height:17px;display:block}
+
+/* ---------- Map ---------- */
+.disc{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px;border:1.5px solid var(--line);background:#fff;border-radius:14px;cursor:pointer;margin-bottom:9px;font:inherit;transition:.15s;color:var(--ink)}
+.disc:hover{border-color:var(--leti-100);background:#fbfcff}
+.disc.sel{border-color:var(--leti);background:var(--leti-50)}
+.disc .glyph{width:44px;height:44px;border-radius:13px;background:var(--leti);color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px;flex:none;letter-spacing:.02em}
+.disc.sel .glyph{background:var(--leti-900)}
+.disc .dt{font-weight:700;font-size:14.5px}
+.disc .ds{font-size:12px;color:var(--muted);margin-top:1px}
+.disc .tick{margin-left:auto;color:var(--ok);flex:none;opacity:0}
+.disc.read .tick{opacity:1}
+.disc .tick svg{width:18px;height:18px;display:block}
+.meaning-block{padding:14px 0;border-top:1px dashed var(--line)}
+.meaning-block:first-of-type{border-top:0;padding-top:2px}
+.meaning-block h4{font-size:12px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--leti);margin-bottom:7px;display:flex;align-items:center;gap:7px}
+.meaning-block h4 svg{width:15px;height:15px}
+.meaning-block p{font-size:14.5px;color:#333b4c}
+
+/* ---------- Plan ---------- */
+.stage-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:4px}
+.stage-head h3{font-size:16px;font-weight:800}
+.stage-head .pc{font-size:13px;font-weight:700;color:var(--leti);font-variant-numeric:tabular-nums}
+.ring-wrap{display:flex;align-items:center;gap:16px}
+.ring{width:88px;height:88px;flex:none}
+.ring circle{fill:none;stroke-width:9;stroke-linecap:round}
+.ring .bg{stroke:var(--leti-50)}
+.ring .fg{stroke:var(--leti);transition:stroke-dashoffset .7s cubic-bezier(.2,.8,.2,1)}
+.ring-t{position:absolute}
+
+/* ---------- Curator ---------- */
+.drop{border:2px dashed #c9d4ec;border-radius:14px;padding:20px 16px;text-align:center;background:#fbfcff;transition:.16s}
+.drop:hover{border-color:var(--leti);background:var(--leti-50)}
+.file-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px dashed var(--line);font-size:13.5px}
+.file-item:first-child{border-top:0}
+.file-item .nm{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.file-item .meta{color:var(--muted);font-size:12px;flex:none}
+table.summary{width:100%;border-collapse:collapse;font-size:13.5px}
+table.summary td{padding:8px 0;border-top:1px dashed var(--line);vertical-align:top}
+table.summary td:last-child{text-align:right;font-weight:700;color:var(--leti);font-variant-numeric:tabular-nums}
+
+/* ---------- Settings ---------- */
+.set-row{padding:13px 0;border-top:1px dashed var(--line)}
+.set-row:first-child{border-top:0;padding-top:2px}
+.set-row .k{font-size:13.5px;font-weight:700}
+.set-row .d{font-size:12.5px;color:var(--muted);margin:2px 0 9px}
+.id-chip{display:inline-flex;align-items:center;gap:8px;background:var(--leti-50);color:var(--leti);font-weight:700;font-size:13.5px;padding:7px 12px;border-radius:10px;font-variant-numeric:tabular-nums}
+
+/* ---------- Toast ---------- */
+.toast{
+  position:fixed;left:50%;bottom:calc(94px + env(safe-area-inset-bottom));transform:translate(-50%,16px);
+  background:#101522;color:#fff;padding:12px 18px;border-radius:13px;font-size:14px;font-weight:600;
+  opacity:0;pointer-events:none;transition:.24s;z-index:200;max-width:88%;text-align:center;
+  box-shadow:0 14px 34px -18px rgba(0,0,0,.8)
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(min-width:980px){.toast{bottom:30px}}
+
+.foot{text-align:center;color:#98a1b3;font-size:11.5px;padding:8px 10px 22px;line-height:1.5}
+</style>
+</head>
+<body>
+
+<!-- ============ СОГЛАСИЕ ============ -->
+<div class="gate" id="gate">
+  <div class="gate-card">
+    <div class="gate-brand">
+      <div class="mono">
+        <svg viewBox="0 0 40 40" aria-hidden="true"><text x="20" y="28" text-anchor="middle" font-size="22" font-weight="800" fill="#fff" font-family="Inter,sans-serif">Л</text></svg>
+      </div>
+      <div>
+        <b>ЛЭТИ · Навигатор первокурсника</b>
+        <span>Кафедра ИТП · демо-версия</span>
+      </div>
+    </div>
+
+    <svg class="gate-hero" viewBox="0 0 320 140" role="img" aria-label="Иллюстрация: студент у указателя">
+      <ellipse cx="160" cy="126" rx="122" ry="10" fill="#E8EDFA"/>
+      <rect x="216" y="34" width="7" height="92" rx="3.5" fill="#0033A0" opacity=".22"/>
+      <path d="M188 42h58l15 13-15 13h-58z" fill="#0033A0"/>
+      <path d="M188 80h42l15 13-15 13h-42z" fill="#0033A0" opacity=".5"/>
+      <circle cx="92" cy="42" r="15" fill="#0033A0"/>
+      <path d="M68 126c0-21 11-33 24-33s24 12 24 33z" fill="#0033A0" opacity=".82"/>
+      <rect x="108" y="82" width="24" height="31" rx="8" fill="#E8EDFA" stroke="#0033A0" stroke-width="3"/>
+      <path d="M114 90h12M114 97h12" stroke="#0033A0" stroke-width="2.4" stroke-linecap="round" opacity=".55"/>
+      <g stroke="#0033A0" stroke-width="3" fill="none" stroke-linecap="round" opacity=".45">
+        <path d="M150 16l-7 7 7 7M170 16l7 7-7 7"/>
+        <circle cx="284" cy="104" r="9"/>
+        <path d="M278 104h12M284 98v12"/>
+        <path d="M30 78h20M30 86h14"/>
+      </g>
+    </svg>
+
+    <h1>Сначала — о данных</h1>
+    <p class="txt"><b>Это демо-версия.</b> У приложения нет сервера и базы данных. Всё, что вы вводите — ответы теста, записи Pulse, отметки плана, контакты — сохраняется <b>только в вашем браузере</b> (localStorage) и никуда не отправляется.</p>
+    <ul class="clean gate-list">
+      <li>Данные видны только на этом устройстве и только в этом браузере.</li>
+      <li>Очистить всё можно в любой момент: раздел «Настройки» → «Удалить мои данные».</li>
+      <li>Передача куратору возможна только вручную и только по вашему решению — через скачанный JSON-файл или копирование.</li>
+      <li>Файл с результатами не содержит ФИО: только анонимный идентификатор, который приложение создаёт локально.</li>
+    </ul>
+
+    <label class="agree" id="agreeLabel">
+      <input type="checkbox" id="agreeBox">
+      <span class="box"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span class="txt">Я понимаю, что это демо-версия, и соглашаюсь на сохранение моих данных в моём браузере.</span>
+    </label>
+    <button class="btn btn-primary btn-block" id="agreeBtn" disabled>Продолжить</button>
+  </div>
+</div>
+
+<!-- ============ ПРИЛОЖЕНИЕ ============ -->
+<div class="shell" id="shell" aria-hidden="true">
+  <aside class="sidebar">
+    <div class="side-brand">
+      <div class="mono">
+        <svg viewBox="0 0 40 40" aria-hidden="true"><text x="20" y="28" text-anchor="middle" font-size="22" font-weight="800" fill="#0033A0" font-family="Inter,sans-serif">Л</text></svg>
+      </div>
+      <div>
+        <b>Навигатор</b>
+        <span>первокурсника · ИТП</span>
+      </div>
+    </div>
+    <nav class="side-nav" id="sideNav"></nav>
+    <div class="side-note">Демо-версия. Все данные хранятся только в вашем браузере (localStorage) и никуда не отправляются.</div>
+  </aside>
+
+  <div class="body">
+    <header class="topbar">
+      <div class="mono">
+        <svg viewBox="0 0 40 40" aria-hidden="true"><text x="20" y="28" text-anchor="middle" font-size="22" font-weight="800" fill="#0033A0" font-family="Inter,sans-serif">Л</text></svg>
+      </div>
+      <div>
+        <div class="t1" id="tbTitle">Навигатор первокурсника</div>
+        <div class="t2">ЛЭТИ · кафедра ИТП · данные только в вашем браузере</div>
+      </div>
+    </header>
+
+    <main class="main">
+      <section class="screen" id="screen-test"><div id="root-test"></div></section>
+      <section class="screen" id="screen-result"><div id="root-result"></div></section>
+      <section class="screen" id="screen-map"><div id="root-map"></div></section>
+      <section class="screen" id="screen-pulse"><div id="root-pulse"></div></section>
+      <section class="screen" id="screen-plan"><div id="root-plan"></div></section>
+      <section class="screen" id="screen-curator"><div id="root-curator"></div></section>
+      <section class="screen" id="screen-settings"><div id="root-settings"></div></section>
+      <div class="foot">Навигатор первокурсника · демо-версия · без сервера, данные в localStorage вашего браузера</div>
+    </main>
+  </div>
+</div>
+
+<nav class="tabbar" id="tabbar"></nav>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+
+/* ================= ХРАНИЛИЩЕ (только localStorage) ================= */
+const NS = 'leti_nav_v1_';
+const Store = {
+  get(k, def){ try{ const raw = localStorage.getItem(NS+k); return raw===null ? def : JSON.parse(raw); }catch(e){ return def; } },
+  set(k, v){ try{ localStorage.setItem(NS+k, JSON.stringify(v)); }catch(e){} },
+  del(k){ try{ localStorage.removeItem(NS+k); }catch(e){} }
+};
+
+/* ================= ДАННЫЕ ================= */
+const ORDER = ['internal','career','science','prestige','avoidance','expectations'];
+const RESOURCE = ['internal','career','science','prestige'];
+const RISKY = ['avoidance','expectations'];
+
+const MOTIVES = {
+  internal:{
+    name:'Внутренний интерес', short:'Интерес к процессу',
+    desc:'Вас ведёт сам процесс: разобраться, как устроена система, докопаться до причины, решить задачу, которая не поддавалась. Такой мотив меньше всего зависит от оценок и внешних поощрений, поэтому хорошо держит на длинной дистанции.',
+    risks:[
+      '«Кроличьи норы» и перфекционизм: легко уйти в детали одной темы и пропустить сроки по остальным предметам.',
+      'Разочарование в рутине: часть первого курса — обязательные задания и формальности, которые не дают того самого азарта.',
+      'Перегруз из интереса: проекты, кружки и олимпиады поверх основной нагрузки истощают быстрее, чем скучные предметы.'
+    ],
+    steps:[
+      'Заведите один проект «для себя» на пару часов в неделю, где можно исследовать без оценки — он поддержит интерес в периоды рутины.',
+      'К каждому предмету выпишите один вопрос «как это на самом деле устроено» и разберите его после ближайшей контрольной точки.',
+      'Ограничьте глубину погружения: на тему вне программы — не больше одного вечера, остальное записывайте в список «посмотреть позже».',
+      'Раз в две недели сверяйте календарь дедлайнов и заранее выделяйте время на предметы, которые нравятся меньше.',
+      'Найдите, с кем обсуждать: чат группы, студенческое сообщество, преподаватель на консультации — проговаривание идей усиливает интерес.'
+    ]
+  },
+  career:{
+    name:'Карьера и деньги', short:'Профессия и доход',
+    desc:'Вы рассматриваете учёбу как инвестицию в профессию и доход. Это практичный мотив: он помогает держать фокус на результате и не терять смысл в обязательных предметах, если связывать их с будущей работой.',
+    risks:[
+      'Обесценивание «неприкладных» предметов: соблазн учить только то, что кажется полезным для собеседования, и провалить базу.',
+      'Сравнение себя с другими: стажировки и успехи однокурсников могут ощущаться как гонка, в которой вы отстаёте.',
+      'Слишком ранняя специализация: выбранный в первый год стек может оказаться случайным и сузить обзор.'
+    ],
+    steps:[
+      'Для каждого предмета первого семестра напишите одну фразу «где это пригодится в работе» — раздел «Карта смыслов» помогает начать.',
+      'Составьте карту требований: выпишите повторяющиеся темы из вакансий начального уровня интересного направления и сопоставьте с программой.',
+      'Один небольшой проект в семестр вместо трёх заброшенных: работающий код в портфолио ценнее списка начатого.',
+      'Заведите простой трекер навыков (что изучил, где применил) и обновляйте его раз в месяц.',
+      'Спросите у куратора и старшекурсников, как реально устроен путь от первого курса до первой работы: практики, проекты кафедры, мероприятия.'
+    ]
+  },
+  science:{
+    name:'Научный интерес', short:'Теория и исследования',
+    desc:'Вас привлекает теория: алгоритмы, модели, доказательства, объяснение, почему что-то работает именно так. В IT это редкое и ценное качество — оно открывает путь в исследования, сложные инженерные задачи и дальнейшее обучение.',
+    risks:[
+      'Конфликт с инженерной практикой: часть заданий будет казаться «грязной» — код без красоты, отчёты, рутина.',
+      'Одиночество в интересе: не всегда рядом есть люди с теми же темами, и мотивация постепенно гаснет.',
+      'Перекос в теорию: без навыка быстро писать и отлаживать код трудно проверить собственные идеи.'
+    ],
+    steps:[
+      'Найдите тему и человека: спросите у преподавателей математических и алгоритмических дисциплин, есть ли студенческие исследовательские работы.',
+      'Ведите «тетрадь идей»: формулируйте задачи, которые хотелось бы разобрать, — из них позже вырастают курсовые и доклады.',
+      'Связывайте теорию с кодом: реализуйте один алгоритм или математическую конструкцию в неделю и сравните результат с теорией.',
+      'Уточните у куратора и на кафедре, какие олимпиады, конкурсы и конференции доступны студентам в этом году, и подайте заявку на одну.',
+      'Возьмите одну книгу или курс по алгоритмам либо дискретной математике на семестр — это реалистичнее пяти начатых.'
+    ]
+  },
+  prestige:{
+    name:'Престиж и окружение', short:'Среда и статус',
+    desc:'Для вас важна среда: статус университета, одобрение близких, ощущение принадлежности к сильному сообществу. Это рабочий ресурс — окружение задаёт стандарты и поддерживает, — но он устойчивее, когда опирается и на собственный интерес.',
+    risks:[
+      'Самооценка привязывается к внешним маркерам: оценки, статус, сравнение с «успешными» однокурсниками.',
+      'Трудно просить о помощи: признать, что не справляешься, ощущается как потеря лица.',
+      'Имитация вместо разбора: в предметах, которые не получаются, проще выглядеть занятым, чем закрыть пробелы.'
+    ],
+    steps:[
+      'Переведите престиж в привычку среды: выберите двух-трёх людей, с которыми будете регулярно разбирать задачи и готовиться.',
+      'Разрешите себе «не знать» публично: задайте хотя бы один вопрос преподавателю на консультации в ближайшие две недели.',
+      'Отделите оценку от самооценки: ведите короткий журнал «что я понял на этой неделе» независимо от баллов.',
+      'Используйте ресурс сообщества: узнайте у старосты и куратора про студенческие проекты и мероприятия кафедры и выберите одно.',
+      'Поговорите с близкими о реальной нагрузке и своих ожиданиях: поддержка семьи устойчивее, когда опирается на правду, а не на образ успеха.'
+    ]
+  },
+  avoidance:{
+    name:'Избегание', short:'Учёба как отсрочка', risky:true,
+    desc:'Учёба сейчас выглядит скорее как способ отложить решение, чем как собственный выбор. Это частая ситуация на первом курсе: решение принималось быстро, под давлением сроков или обстоятельств. Мотив можно достроить, если вернуть себе ощущение выбора.',
+    risks:[
+      'Прокрастинация и накопление долгов: без собственной цели легко откладывать всё до последней ночи.',
+      'Ощущение «я здесь случайно»: оно забирает силы сильнее, чем сама учебная нагрузка.',
+      'Ранний уход: при первых серьёзных трудностях появляется соблазн бросить, потому что нет ответа «зачем я это делаю».'
+    ],
+    steps:[
+      'Сформулируйте свой текущий ответ на вопрос «зачем я здесь» — хотя бы в трёх честных фразах, без правильных ответов.',
+      'Проверьте гипотезу практикой: два часа в неделю на небольшое программирование или математику «вживую» — это скажет больше любых рассуждений.',
+      'Поговорите с куратором академической группы о своих сомнениях: о траекториях, нагрузке и вариантах стоит узнать заранее, а не в мае.',
+      'Введите минимальный порог: правило «15 минут в день» на самый нелюбимый предмет, чтобы долги не росли лавинообразно.',
+      'Назначьте контрольную точку — конец первого семестра: что должно произойти, чтобы вы поняли, остаётесь ли здесь осознанно.'
+    ]
+  },
+  expectations:{
+    name:'Ошибочные ожидания', short:'Разрыв ожиданий и реальности', risky:true,
+    desc:'Реальность первого курса не совпала с ожиданиями: вместо проектов и «настоящего IT» — лекции, формулы и обязательные предметы. Разочарование — сигнал не о том, что выбор был неверным, а о том, что картинка была неполной.',
+    risks:[
+      'Обесценивание программы целиком: из-за одного скучного предмета теряется смысл всего обучения.',
+      'Пассивность на занятиях: установка «мне это не пригодится» превращается в привычку не включаться.',
+      'Поиск быстрого пути: короткие курсы «войти в IT» вместо системной базы, которую как раз даёт университет.'
+    ],
+    steps:[
+      'Составьте честный список: что именно не совпало с ожиданием — предмет, формат, темп, люди. С конкретикой проще работать.',
+      'Для каждого «ненужного» предмета найдите один прикладной пример — раздел «Карта смыслов» создан именно для этого.',
+      'Добавьте практику сами: маленький личный проект параллельно с учёбой возвращает ощущение, что вы делаете IT, а не только сдаёте.',
+      'Сходите на консультацию к преподавателю предмета, который раздражает больше всего, и спросите, где эта тема используется дальше по программе.',
+      'Дайте себе срок — один семестр — прежде чем делать выводы о смене направления: сравнивайте факты, а не эмоции.'
+    ]
+  }
+};
+
+const QUESTIONS = [
+  {id:'q1', type:'internal',   text:'Мне нравится сам процесс: разбираться, как работают программы и системы, даже если за это не ставят оценки.'},
+  {id:'q2', type:'career',     text:'Я учусь здесь в первую очередь ради профессии, которая будет хорошо оплачиваться.'},
+  {id:'q3', type:'science',    text:'Мне интересны теория и доказательства: алгоритмы, модели, логика — а не только готовый код.'},
+  {id:'q4', type:'prestige',   text:'Мне важно, что университет и направление IT звучат солидно в глазах семьи и знакомых.'},
+  {id:'q5', type:'avoidance',  text:'Учёба для меня сейчас — скорее способ отложить взрослый выбор, чем собственное решение.'},
+  {id:'q6', type:'expectations',text:'Я ожидал(а), что в университете будет в основном практика и интересные проекты, а не лекции с формулами.'},
+  {id:'q7', type:'internal',   text:'Я ловлю азарт, когда задача наконец решается после долгой возни.'},
+  {id:'q8', type:'career',     text:'Для меня важно, чтобы диплом и навыки дали заметное преимущество при трудоустройстве.'},
+  {id:'q9', type:'science',    text:'Я бы хотел(а) попробовать себя в исследовательской работе, олимпиаде или студенческой конференции.'},
+  {id:'q10',type:'prestige',   text:'Я выбрал(а) этот путь отчасти потому, что так поступают друзья или так принято в моём окружении.'},
+  {id:'q11',type:'avoidance',  text:'Я здесь скорее потому, что не знал(а), куда ещё пойти, чем потому что хочу именно это.'},
+  {id:'q12',type:'expectations',text:'Мне кажется, что большая часть предметов первого курса не пригодится в реальной IT-работе.'}
+];
+
+const DISCIPLINES = [
+  {key:'ma', glyph:'МА', title:'Математический анализ', sub:'Пределы, производные, интегралы, ряды',
+   why:'Матанализ — язык непрерывных изменений. Он нужен там, где что-то растёт, ускоряется или приближается к пределу: нагрузка на сервис, сходимость методов оптимизации, модели в машинном обучении, графика, физика процессов. Плюс он тренирует строгое рассуждение: понять определение, вывести следствие, проверить границы применимости.',
+   task:'Вы обучаете модель и подбираете шаг градиентного спуска. Производная показывает, как быстро меняется функция потерь: шаг слишком большой — расходимость, слишком маленький — обучение затягивается. Понимание производной и сходимости рядов превращает подбор «наугад» в осмысленный процесс. Второй пример: оценка того, как растёт время ответа сервиса при увеличении числа запросов (асимптотика, пределы).',
+   tip:'Учите связкой «определение → геометрический смысл → пример». Рисуйте графики функций и их производных, считайте пределы и производные руками до автоматизма. После каждой темы отвечайте себе на вопрос «что это означает геометрически или физически». На консультацию приходите с конкретными задачами, которые не получились, а не с темой целиком.'},
+  {key:'la', glyph:'ЛА', title:'Линейная алгебра', sub:'Векторы, матрицы, пространства, преобразования',
+   why:'Почти всё, что можно представить набором чисел, — это вектор. Рекомендательные системы, поиск похожих документов и изображений, компьютерная графика, нейросети, сжатие данных — всё это линейная алгебра. Матрицу стоит воспринимать не как таблицу чисел, а как преобразование пространства.',
+   task:'Поворот объекта в 2D- или 3D-сцене — это умножение вектора координат на матрицу поворота. Похожий поиск: текст или картинка превращаются в вектор признаков, а «похожесть» — это косинус угла между векторами. Сжатие изображений — разложение матрицы на составляющие и отбрасывание малозначимых.',
+   tip:'Держите в голове геометрическую интерпретацию каждой операции: что происходит с пространством. Считайте вручную маленькие примеры 2×2 и 3×3, чтобы видеть связь формул и результата. Проверяйте себя вопросом «что это число значит в реальности». Интерактивные визуализации из открытых учебных материалов помогают быстрее заучивания определений.'},
+  {key:'ph', glyph:'Ф', title:'Физика', sub:'Механика, электричество, волны, оптика',
+   why:'Физика объясняет, где заканчивается абстракция и начинается железо: электричество, сигналы, тепло, оптика, радиосвязь. Это основа для микроэлектроники, робототехники, телекома, встроенных систем и датчиков. И она развивает крайне полезный инженерный инстинкт — оценку порядков величин.',
+   task:'Вы проектируете устройство на батарейке: нужно понять, как энергопотребление зависит от напряжения и частоты, сколько выделится тепла и нужен ли радиатор. Другой пример: оценка задержки и потерь сигнала в канале связи — почему данные теряются и как их восстанавливают.',
+   tip:'Учите через единицы измерения и порядки величин — они спасают от абсурдных ответов. В каждой задаче сначала рисуйте схему ситуации и выписывайте, что дано и что ищется. Связывайте физику с лабораторными работами и с архитектурой ЭВМ — тогда формулы перестают быть абстрактными.'},
+  {key:'dm', glyph:'ДМ', title:'Дискретная математика', sub:'Логика, множества, графы, комбинаторика, автоматы',
+   why:'Самый «айтишный» раздел математики. На логике, множествах, графах, комбинаторике, конечных автоматах и теории чисел стоят базы данных, сети, компиляторы, криптография, планирование задач и любые структуры данных. Умение доказывать утверждение — это умение писать корректный код без «вроде работает».',
+   task:'Маршрутизация в сети или навигатор в карте — поиск пути в графе. Проверка корректности протокола или работа регулярного выражения — конечные автоматы. Стойкость паролей и обмен ключами — теория чисел. Оценка числа вариантов и сложности перебора — комбинаторика.',
+   tip:'Доказательства осваивайте на маленьких примерах: проверьте утверждение для n = 1, 2, 3, а потом поймите, почему оно продолжается. Рисуйте графы и диаграммы от руки. Математическая индукция приходит через десяток решённых задач, а не через чтение определения. Каждое утверждение формулируйте словами «что дано — что нужно получить».'},
+  {key:'arch', glyph:'АЭ', title:'Архитектура ЭВМ', sub:'Процессор, память, кэш, конвейер, ввод-вывод',
+   why:'Предмет объясняет, как текст программы превращается в работу процессора: память, кэш, конвейер, прерывания, ввод-вывод. Без этого невозможно понять, почему одна реализация тормозит, а другая работает быстро, и как писать код, эффективно использующий железо. Это основа системного программирования, встроенных систем, высокой нагрузки и отладки.',
+   task:'Два варианта обхода большой матрицы дают одинаковый результат, но различаются по времени в разы: причина в том, как данные попадают в кэш процессора. Понимание устройства памяти позволяет предсказать и устранить такое замедление. Другой пример: почему многопоточная программа даёт гонку данных и как её избежать.',
+   tip:'Связывайте теорию с практикой: напишите небольшой код и замерьте время выполнения, меняя порядок обхода или структуру данных. Разберитесь, как устроены стек, куча и кэш, и как компилятор раскладывает программу. Полезно посмотреть один-два примера на ассемблере, чтобы увидеть «низ» своими глазами.'},
+  {key:'prog', glyph:'ПР', title:'Программирование', sub:'Язык, структуры данных, отладка, проекты',
+   why:'Основной рабочий инструмент инженера IT: через код вы проверяете идеи, автоматизируете рутину и создаёте продукты. На первом курсе программирование — ещё и способ понять, ваше ли это занятие, потому что даёт быструю обратную связь: работает или нет.',
+   task:'Скрипт, который разбирает таблицу с данными и строит отчёт; небольшой бот, отвечающий на типовые вопросы; парсер, собирающий информацию со страницы; визуализация алгоритма или простая игра. Такие задачи закрывают реальную потребность и тренируют структуры данных, ввод-вывод и отладку.',
+   tip:'Пишите код каждый день понемногу — регулярность важнее объёма. Читайте чужой код (открытые проекты, примеры из курса) и переписывайте его по-своему. Осваивайте отладчик вместо печати в консоль и привыкайте проверять граничные случаи. Доведите один небольшой проект от начала до конца: так накапливается опыт, который видно.'}
+];
+
+const PLAN = [
+  {id:'sep', title:'Сентябрь', sub:'Вход: освоиться и настроить систему', items:[
+    'Разобраться с расписанием: где какие занятия, сколько времени на дорогу между корпусами, что пересекается.',
+    'Познакомиться с куратором академической группы и старостой, сохранить их контакты.',
+    'Подключиться к чатам группы и каналам кафедры, узнать, где публикуются объявления и материалы.',
+    'Получить доступы: студенческая почта, образовательный портал, электронная библиотека, системы сдачи заданий. Список уточните у куратора.',
+    'Настроить рабочее место для программирования: редактор или IDE, компилятор/интерпретатор, система контроля версий.',
+    'Завести одну систему записей: конспекты, дедлайны и календарь в одном месте. Все даты контрольных и защит — туда же.',
+    'Составить реалистичное недельное расписание: пары, самостоятельная работа, спорт, сон, отдых.',
+    'Сходить на первую консультацию по самому сложному предмету — хотя бы чтобы понять формат.'
+  ]},
+  {id:'aut', title:'Октябрь — ноябрь', sub:'Устойчивость: ритм без долгов', items:[
+    'Не копить долги: закрывать лабораторные и домашние задания до дедлайна, а не за ночь до сдачи.',
+    'Найти свой формат подготовки: варианты прошлых лет, разбор ошибок, объяснение темы однокурснику.',
+    'Начать один небольшой личный проект и довести его до работающей версии.',
+    'Присоединиться к учебному сообществу: команда для подготовки, кружок, студенческое научное общество или олимпиадная группа.',
+    'Проверить своё состояние: сон, питание, движение, экран перед сном. Скорректировать то, что реально зависит от вас.',
+    'Составить список тем, где есть пробелы, и закрыть минимум три из них до конца ноября.',
+    'Уточнить у куратора правила допуска к сессии и что делать, если что-то не сдаётся вовремя.',
+    'Заполнять Pulse-опрос примерно раз в неделю и смотреть на свою динамику без самокритики.'
+  ]},
+  {id:'dec', title:'Декабрь', sub:'Сессия: подготовка и восстановление', items:[
+    'Составить план подготовки к каждому зачёту и экзамену: темы, даты, сколько времени на каждую.',
+    'Проверить все задолженности по лабораторным, контрольным и отчётам и закрыть их до начала сессии.',
+    'Уточнить допуски, расписание сессии, список вопросов и формат экзамена у преподавателей и старосты.',
+    'Разобрать типовые задачи и вопросы прошлых лет по самым сложным предметам; сходить хотя бы на одну консультацию по предмету.',
+    'Договориться с группой о совместной подготовке: распределить темы и объяснять друг другу.',
+    'Запланировать восстановление: сон не меньше обычного, перерывы во время подготовки, день без учёбы после экзамена.',
+    'Подвести итоги семестра письменно: что получилось, что нет, что изменить во втором семестре.'
+  ]}
+];
+
+const PLAN_INDEX = {};
+PLAN.forEach(s=>s.items.forEach((t,i)=>{ PLAN_INDEX[s.id+'-'+(i+1)] = {stage:s.id, text:t}; }));
+
+const NAV = [
+  {id:'test',     label:'Тест',    title:'Тест мотивов',        icon:'list'},
+  {id:'result',   label:'Итог',    title:'Результат',           icon:'chart'},
+  {id:'map',      label:'Смыслы',  title:'Карта смыслов',       icon:'compass'},
+  {id:'pulse',    label:'Pulse',   title:'Pulse-опрос',         icon:'pulse'},
+  {id:'plan',     label:'План',    title:'План адаптации',      icon:'check'},
+  {id:'curator',  label:'Куратор', title:'Режим «Для куратора»',icon:'users'},
+  {id:'settings', label:'Ещё',     title:'Настройки и данные',  icon:'gear'}
+];
+
+const ICONS = {
+  list:'<rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 3h6v2.5H9z"/><path d="M9 10h6M9 14h6M9 18h3.5"/>',
+  chart:'<path d="M4 20h16"/><path d="M7 20V12M12 20V5M17 20v-6"/>',
+  compass:'<circle cx="12" cy="12" r="9"/><path d="M15.8 8.2l-2.2 5.6-5.4 2 2.2-5.6z"/>',
+  pulse:'<path d="M3 12h3.5l2.5 7 4-14 2.5 7H21"/>',
+  check:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 12.3l2.4 2.4 4.6-5"/>',
+  users:'<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19.2a5.5 5.5 0 0111 0"/><path d="M15.8 5.4a3.2 3.2 0 010 5.7M17.6 19.2a5.6 5.6 0 00-1.9-4.2"/>',
+  gear:'<circle cx="12" cy="12" r="3.1"/><path d="M12 2.8v2.4M12 18.8v2.4M4.6 7.4l2 1.2M17.4 15.4l2 1.2M4.6 16.6l2-1.2M17.4 8.6l2-1.2"/>',
+  back:'<path d="M14.5 5.5L8 12l6.5 6.5"/>',
+  fwd:'<path d="M9.5 5.5L16 12l-6.5 6.5"/>',
+  dl:'<path d="M12 4v11M7.5 11L12 15.5 16.5 11"/><path d="M5 19h14"/>',
+  copy:'<rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 6.5A2.5 2.5 0 0012.5 4h-6A2.5 2.5 0 004 6.5v6A2.5 2.5 0 006.5 15"/>',
+  trash:'<path d="M4.5 7h15M9.5 7V5h5v2M6.5 7l1 13h9l1-13"/>',
+  spark:'<path d="M12 3.5l1.9 5.1 5.1 1.9-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9z"/>',
+  bulb:'<path d="M9.5 18h5M10 21h4"/><path d="M12 3a6 6 0 00-3.5 10.9c.5.4.8 1 .9 1.6h5.2c.1-.6.4-1.2.9-1.6A6 6 0 0012 3z"/>',
+  book:'<path d="M5 4.5h6a3 3 0 013 3V20a2.5 2.5 0 00-2.5-2.5H5z"/><path d="M19 4.5h-2a3 3 0 00-3 3V20a2.5 2.5 0 012.5-2.5H19z"/>',
+  target:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/>',
+  warn:'<path d="M12 4.5L21 19H3z"/><path d="M12 10v4M12 16.6v.1"/>',
+  heart:'<path d="M12 20s-7.5-4.6-7.5-9.4A4.1 4.1 0 0112 8.3a4.1 4.1 0 017.5 2.3C19.5 15.4 12 20 12 20z"/>'
+};
+function svg(name, cls){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" class="'+(cls||'')+'" aria-hidden="true">'+(ICONS[name]||'')+'</svg>'; }
+
+/* ================= СОСТОЯНИЕ ================= */
+const state = {
+  consent: Store.get('consent', null),
+  test:    Store.get('test', {answers:{}, completedAt:null, started:false}),
+  plan:    Store.get('plan', {}),
+  pulse:   Store.get('pulse', []),
+  settings:Store.get('settings', {curator:'', dean:'', psych:'', group:''}),
+  mapRead: Store.get('mapRead', []),
+  anonId:  Store.get('anonId', null),
+  curator: Store.get('curatorFiles', [])
+};
+if(!state.anonId){ state.anonId = makeId(); Store.set('anonId', state.anonId); }
+
+const ui = { screen:'test', q:0, disc:'ma', exportNotes:false, wipe:false };
+
+function makeId(){
+  const a = 'abcdefghjkmnpqrstuvwxyz23456789';
+  let s = '';
+  for(let i=0;i<6;i++) s += a[Math.floor(Math.random()*a.length)];
+  return 'STU-'+s;
+}
+function save(k){ Store.set(k, state[k]); }
+
+/* ================= УТИЛИТЫ ================= */
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function fmtDate(iso){
+  const d = new Date(iso);
+  return d.toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric'});
+}
+function fmtShort(iso){
+  const d = new Date(iso);
+  return d.toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit'});
+}
+function todayISO(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function isoWeekKey(d){
+  const date = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+  const dayNum = date.getUTCDay() || 7;
+  date.setUTCDate(date.getUTCDate() + 4 - dayNum);
+  const yearStart = new Date(Date.UTC(date.getUTCFullYear(),0,1));
+  const weekNo = Math.ceil((((date - yearStart)/86400000)+1)/7);
+  return date.getUTCFullYear()+'-W'+String(weekNo).padStart(2,'0');
+}
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._tm); t._tm = setTimeout(()=>t.classList.remove('show'), 2600);
+}
+function round1(n){ return Math.round(n*10)/10; }
+function fmtScore(n){ return (Math.round(n*100)/100).toFixed(2).replace('.',','); }
+
+/* ================= ПОДСЧЁТ ================= */
+function computeScores(){
+  const out = {};
+  ORDER.forEach(t=>{
+    const qs = QUESTIONS.filter(q=>q.type===t);
+    const vals = qs.map(q=>state.test.answers[q.id]).filter(v=>typeof v === 'number');
+    out[t] = vals.length ? vals.reduce((a,b)=>a+b,0)/vals.length : null;
+  });
+  return out;
+}
+function answeredCount(){ return Object.keys(state.test.answers).filter(k=>typeof state.test.answers[k]==='number').length; }
+function isTestDone(){ return !!state.test.completedAt; }
+
+function ranked(scores){
+  return ORDER.filter(t=>scores[t]!==null).sort((a,b)=> scores[b]-scores[a] || ORDER.indexOf(a)-ORDER.indexOf(b));
+}
+function lastTwoLow(){
+  const e = state.pulse.slice().sort((a,b)=>a.ts-b.ts);
+  return e.length>=2 && e[e.length-1].energy<=4 && e[e.length-2].energy<=4;
+}
+function computeRiskZone(){
+  if(lastTwoLow()) return true;
+  const s = computeScores();
+  if(isTestDone() && RISKY.some(t=>s[t]!==null && s[t]>=3.5)) return true;
+  return false;
+}
+function planStats(){
+  let done=0; const total = Object.keys(PLAN_INDEX).length;
+  PLAN.forEach(st=>st.items.forEach((t,i)=>{ if(state.plan[st.id+'-'+(i+1)]) done++; }));
+  return {done, total, percent: total? Math.round(done/total*100) : 0};
+}
+
+/* ================= ЭКСПОРТ ================= */
+function buildExport(){
+  const scores = computeScores();
+  const r = ranked(scores);
+  const entries = state.pulse.slice().sort((a,b)=>a.ts-b.ts);
+  const avg = entries.length ? round1(entries.reduce((s,e)=>s+e.energy,0)/entries.length) : null;
+  const ps = planStats();
+  const main = r[0]||null, second = r[1]||null;
+  return {
+    app:'leti-navigator-pervokursnika',
+    schema:1,
+    exportedAt:new Date().toISOString(),
+    anonymousId:state.anonId,
+    groupCode:state.settings.group || null,
+    test:{
+      completed:isTestDone(),
+      completedAt:state.test.completedAt,
+      answers:state.test.answers,
+      scores:ORDER.reduce((o,t)=>{ o[t]= scores[t]===null?null:Math.round(scores[t]*1000)/1000; return o; },{}),
+      mainMotive: main? {type:main, name:MOTIVES[main].name, score:Math.round(scores[main]*1000)/1000} : null,
+      secondMotive: second? {type:second, name:MOTIVES[second].name, score:Math.round(scores[second]*1000)/1000} : null
+    },
+    pulse:{
+      count:entries.length,
+      avgEnergy:avg,
+      lastTwoLow:lastTwoLow(),
+      riskZone:computeRiskZone(),
+      entries:entries.map(e=>({date:e.date, week:e.week, energy:e.energy, note: ui.exportNotes ? (e.note||'') : undefined}))
+    },
+    plan:{done:ps.done, total:ps.total, percent:ps.percent},
+    mapReadDisciplines:state.mapRead.slice()
+  };
+}
+function exportJSON(){
+  const data = buildExport();
+  const blob = new Blob([JSON.stringify(data,null,2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'leti-navigator-'+state.anonId+'-'+todayISO()+'.json';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(url), 1500);
+  toast('Файл JSON сохранён в загрузки');
+}
+function copyForCurator(){
+  const text = JSON.stringify(buildExport());
+  const done = ()=>toast('Скопировано. Передайте куратору удобным способом');
+  if(navigator.clipboard && window.isSecureContext){
+    navigator.clipboard.writeText(text).then(done).catch(()=>fallbackCopy(text,done));
+  } else fallbackCopy(text,done);
+}
+function fallbackCopy(text, done){
+  const ta = document.createElement('textarea');
+  ta.value = text; ta.style.position='fixed'; ta.style.opacity='0';
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); done(); }catch(e){ toast('Не удалось скопировать — скачайте файл'); }
+  document.body.removeChild(ta);
+}
+
+/* ================= НАВИГАЦИЯ ================= */
+function buildNav(){
+  const side = document.getElementById('sideNav');
+  const tab = document.getElementById('tabbar');
+  side.innerHTML = NAV.map(n=>'<button class="side-link" data-act="goto" data-screen="'+n.id+'">'+svg(n.icon)+'<span>'+esc(n.label==='Ещё'?'Настройки':n.title)+'</span></button>').join('');
+  tab.innerHTML = NAV.map(n=>'<button class="tab" data-act="goto" data-screen="'+n.id+'">'+svg(n.icon)+'<span>'+esc(n.label)+'</span></button>').join('');
+}
+function go(screen){
+  ui.screen = screen;
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  const el = document.getElementById('screen-'+screen);
+  if(el) el.classList.add('active');
+  document.querySelectorAll('[data-act="goto"]').forEach(b=>b.classList.toggle('active', b.dataset.screen===screen));
+  const nav = NAV.find(n=>n.id===screen);
+  document.getElementById('tbTitle').textContent = nav ? nav.title : 'Навигатор первокурсника';
+  const activeTab = document.querySelector('.tab.active');
+  if(activeTab && activeTab.scrollIntoView) activeTab.scrollIntoView({block:'nearest', inline:'center', behavior:'smooth'});
+  window.scrollTo({top:0, behavior:'smooth'});
+  render(screen);
+}
+function render(screen){
+  if(screen==='test') renderTest();
+  if(screen==='result') renderResult();
+  if(screen==='map') renderMap();
+  if(screen==='pulse') renderPulse();
+  if(screen==='plan') renderPlan();
+  if(screen==='curator') renderCurator();
+  if(screen==='settings') renderSettings();
+  if(screen==='result') animateBars();
+  if(screen==='curator') animateBars();
+}
+
+/* ================= ЭКРАН: ТЕСТ ================= */
+function renderTest(){
+  const root = document.getElementById('root-test');
+  if(!state.test.started || isTestDone()){
+    const done = isTestDone();
+    root.innerHTML =
+      '<div class="screen-head"><span class="eyebrow">Шаг 1</span><h1>Тест мотивов</h1>'+
+      '<p>12 утверждений, шкала от 1 до 5. Отвечайте честно и быстро — здесь нет правильных ответов.</p></div>'+
+      '<div class="card">'+
+        '<div class="card-title">Как это работает</div>'+
+        '<p class="card-sub">Приложение определит ведущий и второй мотив, покажет риски вашего профиля и даст пять конкретных шагов на первый месяц.</p>'+
+        '<ul class="clean small">'+
+          '<li>6 типов мотивов, по 2 утверждения на каждый.</li>'+
+          '<li>Шкала: 1 — «совсем не про меня», 5 — «точно про меня».</li>'+
+          '<li>Можно возвращаться назад и менять ответы.</li>'+
+          '<li>Ответы остаются только в этом браузере.</li>'+
+        '</ul>'+
+        (done ? '<div class="alert blue mt12"><b>Тест уже пройден</b>Завершён '+esc(fmtDate(state.test.completedAt))+'. Результат доступен в разделе «Результат». Можно пройти заново — предыдущие ответы будут заменены.</div>' : '')+
+        '<div class="btn-row mt16">'+
+          '<button class="btn btn-primary" data-act="startTest">'+(done?'Пройти заново':'Начать тест')+'</button>'+
+          (done?'<button class="btn btn-ghost" data-act="goto" data-screen="result">К результату</button>':'')+
+        '</div>'+
+      '</div>'+
+      '<div class="card"><div class="card-title">Шесть типов мотивов</div><p class="card-sub">Диапазон 1–5, выше — сильнее выражено.</p>'+
+        ORDER.map(t=>'<div class="bar-row"><div class="bar-top"><b>'+esc(MOTIVES[t].name)+'</b>'+(MOTIVES[t].risky?'<span class="badge warn">фактор риска</span>':'<span class="badge">ресурс</span>')+'</div><div class="bar-track"><i class="bar-fill'+(MOTIVES[t].risky?' risk':'')+'" style="width:8%"></i></div></div>').join('')+
+      '</div>';
+    return;
+  }
+
+  const i = Math.min(ui.q, QUESTIONS.length-1);
+  const q = QUESTIONS[i];
+  const val = state.test.answers[q.id];
+  const pct = Math.round(i/QUESTIONS.length*100);
+  root.innerHTML =
+    '<div class="counter"><span>Вопрос <b>'+(i+1)+'</b> из '+QUESTIONS.length+'</span><span>'+pct+'%</span></div>'+
+    '<div class="progress"><i style="width:'+pct+'%"></i></div>'+
+    '<div class="card">'+
+      '<div class="qtype">'+esc(MOTIVES[q.type].name)+'</div>'+
+      '<div class="qtext">'+esc(q.text)+'</div>'+
+      '<div class="scale" role="group" aria-label="Оценка от 1 до 5">'+
+        [1,2,3,4,5].map(n=>'<button data-act="answer" data-val="'+n+'" class="'+(val===n?'sel':'')+'" aria-label="'+n+'">'+n+'</button>').join('')+
+      '</div>'+
+      '<div class="scale-legend"><span>1 — совсем не про меня</span><span>5 — точно про меня</span></div>'+
+      '<div class="btn-row">'+
+        '<button class="btn btn-ghost" data-act="qBack" '+(i===0?'disabled':'')+'> '+svg('back')+'Назад</button>'+
+        '<button class="btn btn-primary" data-act="qNext" '+(typeof val!=='number'?'disabled':'')+'>'+(i===QUESTIONS.length-1?'Показать результат':'Далее')+svg('fwd')+'</button>'+
+      '</div>'+
+    '</div>'+
+    '<p class="small muted" style="text-align:center">Ответы сохраняются в браузере автоматически после каждого вопроса.</p>';
+}
+
+/* ================= ЭКРАН: РЕЗУЛЬТАТ ================= */
+function renderResult(){
+  const root = document.getElementById('root-result');
+  if(!isTestDone()){
+    root.innerHTML =
+      '<div class="screen-head"><span class="eyebrow">Шаг 2</span><h1>Результат</h1><p>Здесь появится профиль мотивации, риски и план первых шагов.</p></div>'+
+      '<div class="card"><div class="empty">'+emptySVG()+
+        '<h3>Тест ещё не пройден</h3><p>Пройдите 12 вопросов — приложение построит профиль по шести типам мотивов, назовёт ведущий и второй мотив, покажет три риска вашего профиля и пять шагов на первый месяц.</p>'+
+        '<button class="btn btn-primary" data-act="goto" data-screen="test">Перейти к тесту</button></div></div>';
+    return;
+  }
+
+  const s = computeScores();
+  const r = ranked(s);
+  const main = r[0], second = r[1];
+  const m = MOTIVES[main];
+  const mainResource = RESOURCE.filter(t=>s[t]!==null).sort((a,b)=>s[b]-s[a] || ORDER.indexOf(a)-ORDER.indexOf(b))[0];
+  const extraRisk = RISKY.filter(t=> t!==main && s[t]!==null && s[t]>=3.5);
+
+  let html =
+    '<div class="screen-head"><span class="eyebrow">Профиль</span><h1>Ваш результат</h1>'+
+    '<p>Пройден '+esc(fmtDate(state.test.completedAt))+'. Шкала каждого типа — от 1 до 5.</p></div>';
+
+  html += '<div class="card"><div class="card-title">Профиль мотивации</div>'+
+    '<p class="card-sub">Средний балл по двум утверждениям на каждый тип.</p>'+
+    ORDER.map(t=>{
+      const v = s[t]===null?0:s[t];
+      return '<div class="bar-row"><div class="bar-top"><b>'+esc(MOTIVES[t].name)+'</b><span class="val'+(MOTIVES[t].risky?' risk':'')+'">'+fmtScore(v)+'</span></div>'+
+      '<div class="bar-track"><i class="bar-fill'+(MOTIVES[t].risky?' risk':'')+'" data-w="'+Math.max(3, v/5*100)+'"></i></div></div>';
+    }).join('')+
+    '<div class="legend"><span><i style="background:#0033A0"></i>ресурсные мотивы</span><span><i style="background:#c07d13"></i>факторы риска</span></div></div>';
+
+  html += '<div class="card"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">'+
+      '<span class="badge'+(m.risky?' warn':'')+'">'+(m.risky?'Ведущий паттерн':'Главный мотив')+'</span>'+
+      '<span class="badge grey">'+fmtScore(s[main])+' из 5</span></div>'+
+      '<h2 style="font-size:20px;font-weight:800;margin-bottom:8px">'+esc(m.name)+'</h2>'+
+      '<p style="font-size:14.5px;color:#333b4c">'+esc(m.desc)+'</p>'+
+      (m.risky && mainResource ? '<div class="alert blue mt12"><b>Ваш ведущий ресурс: '+esc(MOTIVES[mainResource].name)+' ('+fmtScore(s[mainResource])+')</b>Опирайтесь на него: это то, что уже даёт энергию, даже если сейчас сильнее ощущается разочарование или неуверенность в выборе.</div>' : '')+
+      (second ? '<div style="margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)">'+
+        '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px"><span class="badge grey">Второй мотив · '+fmtScore(s[second])+' из 5</span></div>'+
+        '<h3 style="font-size:16px;font-weight:700;margin-bottom:6px">'+esc(MOTIVES[second].name)+'</h3>'+
+        '<p class="small" style="color:#39414f">'+esc(MOTIVES[second].desc)+'</p></div>' : '')+
+    '</div>';
+
+  html += '<div class="card"><div class="card-title" style="display:flex;align-items:center;gap:8px">'+svg('warn','')+
+    'Три риска вашего профиля</div><p class="card-sub">Что чаще всего мешает студентам с ведущим мотивом «'+esc(m.name)+'».</p>'+
+    '<ul class="clean'+(m.risky?' warn':'')+'">'+m.risks.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>';
+
+  html += '<div class="card"><div class="card-title" style="display:flex;align-items:center;gap:8px">'+svg('target','')+
+    'Пять шагов на первый месяц</div><p class="card-sub">Конкретные действия, а не общие слова. Начните с первого — оно самое простое.</p>'+
+    '<ol class="steps">'+m.steps.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>'+
+    '<button class="btn btn-soft btn-block mt8" data-act="goto" data-screen="plan">Открыть план адаптации на 3 месяца</button></div>';
+
+  extraRisk.forEach(t=>{
+    html += '<div class="alert warn"><b>Отдельное внимание: '+esc(MOTIVES[t].name)+' — '+fmtScore(s[t])+' из 5</b>'+
+      esc(MOTIVES[t].risks[0])+'<br><span class="small">Первый шаг: '+esc(MOTIVES[t].steps[0])+'</span></div>';
+  });
+
+  html += exportCard();
+  html += '<div class="btn-row"><button class="btn btn-ghost" data-act="retake">'+svg('list')+'Пройти тест заново</button></div>';
+
+  root.innerHTML = html;
+}
+
+function exportCard(){
+  return '<div class="card"><div class="card-title" style="display:flex;align-items:center;gap:8px">'+svg('dl','')+'Мои данные</div>'+
+    '<p class="card-sub">Файл и буфер обмена не содержат ФИО и контактов — только локальный анонимный ID, ваши ответы, записи Pulse и прогресс плана.</p>'+
+    '<div style="display:flex;align-items:center;gap:9px;margin-bottom:12px"><span class="id-chip">'+esc(state.anonId)+'</span><span class="small muted">анонимный идентификатор</span></div>'+
+    '<label class="chk" style="border-top:1px dashed var(--line);padding-top:12px" data-toggle="wrap">'+
+      '<input type="checkbox" data-act="exportNotes" '+(ui.exportNotes?'checked':'')+'>'+
+      '<span class="box"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>'+
+      '<span class="txt">Включить в файл мои текстовые заметки Pulse (что было самым сложным)</span>'+
+    '</label>'+
+    '<div class="btn-row mt12">'+
+      '<button class="btn btn-primary" data-act="exportDownload">'+svg('dl')+'Скачать мои результаты (JSON)</button>'+
+      '<button class="btn btn-soft" data-act="exportCopy">'+svg('copy')+'Скопировать для куратора</button>'+
+    '</div></div>';
+}
+
+function animateBars(){
+  requestAnimationFrame(()=>{
+    document.querySelectorAll('.bar-fill[data-w]').forEach(el=>{ el.style.width = el.dataset.w+'%'; });
+  });
+}
+
+/* ================= ЭКРАН: КАРТА СМЫСЛОВ ================= */
+function renderMap(){
+  const root = document.getElementById('root-map');
+  const d = DISCIPLINES.find(x=>x.key===ui.disc) || DISCIPLINES[0];
+  const isRead = state.mapRead.indexOf(d.key)>=0;
+  root.innerHTML =
+    '<div class="screen-head"><span class="eyebrow">Шаг 3</span><h1>Карта смыслов</h1>'+
+    '<p>Зачем первокурснику каждая дисциплина в IT, пример реальной задачи и совет, как её учить.</p></div>'+
+    '<div class="card"><div class="card-title">Дисциплины первого курса</div>'+
+    '<p class="card-sub">Прочитано: '+state.mapRead.length+' из '+DISCIPLINES.length+'</p>'+
+    DISCIPLINES.map(x=>'<button class="disc '+(x.key===d.key?'sel':'')+' '+(state.mapRead.indexOf(x.key)>=0?'read':'')+'" data-act="mapSelect" data-key="'+x.key+'">'+
+      '<span class="glyph">'+esc(x.glyph)+'</span><span><span class="dt">'+esc(x.title)+'</span><span class="ds">'+esc(x.sub)+'</span></span>'+
+      '<span class="tick">'+svg('check')+'</span></button>').join('')+
+    '</div>'+
+    '<div class="card">'+
+      '<div style="display:flex;align-items:center;gap:11px;margin-bottom:6px"><span class="glyph" style="width:42px;height:42px;border-radius:12px;background:var(--leti);color:#fff;display:grid;place-items:center;font-weight:800;font-size:13px">'+esc(d.glyph)+'</span>'+
+      '<h2 style="font-size:19px;font-weight:800">'+esc(d.title)+'</h2></div>'+
+      '<div class="meaning-block"><h4>'+svg('bulb')+'Зачем это в IT</h4><p>'+esc(d.why)+'</p></div>'+
+      '<div class="meaning-block"><h4>'+svg('target')+'Пример реальной задачи</h4><p>'+esc(d.task)+'</p></div>'+
+      '<div class="meaning-block"><h4>'+svg('book')+'Как это учить</h4><p>'+esc(d.tip)+'</p></div>'+
+      '<button class="btn '+(isRead?'btn-ghost':'btn-soft')+' btn-block mt8" data-act="mapToggleRead" data-key="'+d.key+'">'+(isRead?'Отметка снята — вернуть отметку':'Отметить как прочитанное')+'</button>'+
+    '</div>'+
+    '<p class="small muted" style="text-align:center">Отметки о прочитанном хранятся только в этом браузере.</p>';
+}
+
+/* ================= ЭКРАН: PULSE ================= */
+function renderPulse(){
+  const root = document.getElementById('root-pulse');
+  const entries = state.pulse.slice().sort((a,b)=>a.ts-b.ts);
+  const wk = isoWeekKey(new Date());
+  const cur = entries.filter(e=>e.week===wk)[0];
+  const startEnergy = cur ? cur.energy : 6;
+  const risk = lastTwoLow();
+  const avg = entries.length ? round1(entries.reduce((s,e)=>s+e.energy,0)/entries.length) : null;
+
+  let html =
+    '<div class="screen-head"><span class="eyebrow">Шаг 4</span><h1>Pulse-опрос</h1>'+
+    '<p>Один замер в неделю: уровень энергии и одна фраза о самом сложном. Записи хранятся только в вашем браузере.</p></div>';
+
+  if(risk){
+    const st = state.settings;
+    const hasAny = st.curator || st.dean || st.psych;
+    html += '<div class="alert warn"><b>Два последних замера — 4 балла или ниже</b>'+
+      'Это сигнал, что нагрузка или обстоятельства сейчас превышают ваши ресурсы. Так бывает, и это не лень и не слабость характера. Стоит не тянуть в одиночку, а обратиться за поддержкой.</div>';
+    html += '<div class="card"><div class="card-title" style="display:flex;align-items:center;gap:8px">'+svg('heart','')+'Куда обратиться</div>'+
+      '<p class="card-sub">Контакты заполняются вами в разделе «Настройки» и хранятся только локально.</p>'+
+      contactRow('Куратор академической группы', st.curator)+
+      contactRow('Деканат', st.dean)+
+      contactRow('Психологическая служба', st.psych)+
+      (!hasAny ? '<div class="alert blue mt12"><b>Контакты не заполнены</b>Добавьте их в разделе «Настройки». Если вы их не знаете — спросите у старосты, куратора группы или в деканате, какие службы поддержки студентов работают в университете.</div>' :
+        '<p class="small muted mt12">Если какого-то контакта нет — уточните его у старосты или в деканате: там подскажут, какие службы поддержки доступны студентам.</p>')+
+      '<button class="btn btn-soft btn-block mt12" data-act="goto" data-screen="settings">Заполнить контакты в настройках</button></div>';
+  }
+
+  html += '<div class="card"><div class="card-title">Как прошла эта неделя?</div>'+
+    (cur ? '<p class="card-sub">Запись за текущую неделю ('+esc(fmtDate(cur.date))+') уже есть — при сохранении она обновится.</p>'
+         : '<p class="card-sub">Рекомендуемый ритм — один замер в неделю. Неделя: '+esc(wk)+'.</p>')+
+    '<div class="energy-head"><span class="lbl" style="margin:0">Энергия</span><span class="energy-val" id="eVal">'+startEnergy+'<small>/10</small></span></div>'+
+    '<input type="range" id="eRange" min="1" max="10" step="1" value="'+startEnergy+'" style="--p:'+((startEnergy-1)/9*100)+'%" aria-label="Уровень энергии от 1 до 10">'+
+    '<div class="scale-legend"><span>1 — сил совсем нет</span><span>10 — полон сил</span></div>'+
+    '<label class="lbl mt12">Что было самым сложным на этой неделе? <span>(необязательно, остаётся только у вас)</span></label>'+
+    '<textarea class="field" id="eNote" maxlength="600" placeholder="Например: не успевал сдавать лабораторные, плохо спал, не понимал тему на лекциях…">'+esc(cur?cur.note:'')+'</textarea>'+
+    '<button class="btn btn-primary btn-block mt12" data-act="pulseSave">Сохранить замер</button></div>';
+
+  html += '<div class="card"><div class="card-title">Динамика по неделям</div>'+
+    '<p class="card-sub">'+(entries.length? 'Замеров: '+entries.length+(avg!==null?' · средняя энергия '+String(avg).replace('.',','):'') : 'Пока нет замеров')+'</p>'+
+    (entries.length ? pulseChart(entries) : '<div class="empty" style="padding:14px 0"><p style="margin:0">График появится после первого сохранённого замера.</p></div>')+
+    '</div>';
+
+  if(entries.length){
+    html += '<div class="card"><div class="card-title">История</div><p class="card-sub">Свежие замеры сверху.</p>'+
+      entries.slice().reverse().map(e=>'<div class="hist-item"><div class="hist-e'+(e.energy<=4?' low':'')+'">'+e.energy+'</div>'+
+        '<div class="hist-b"><div class="d">'+esc(fmtDate(e.date))+' · '+esc(e.week)+'</div>'+
+        (e.note?'<div class="n">'+esc(e.note)+'</div>':'<div class="n muted">Без заметки</div>')+'</div>'+
+        '<button class="icon-btn" data-act="pulseDelete" data-id="'+e.id+'" aria-label="Удалить замер">'+svg('trash')+'</button></div>').join('')+
+      '</div>';
+  }
+  root.innerHTML = html;
+
+  const range = document.getElementById('eRange');
+  const out = document.getElementById('eVal');
+  if(range){
+    range.addEventListener('input', ()=>{
+      out.innerHTML = range.value+'<small>/10</small>';
+      range.style.setProperty('--p', ((range.value-1)/9*100)+'%');
+    });
+  }
+}
+
+function contactRow(title, val){
+  return '<div style="padding:11px 0;border-top:1px dashed var(--line)"><div class="small" style="font-weight:700">'+esc(title)+'</div>'+
+    '<div style="font-size:14.5px;color:'+(val?'var(--ink)':'#98a1b3')+';margin-top:2px">'+(val?esc(val):'не заполнено')+'</div></div>';
+}
+
+function pulseChart(entries){
+  const W=340,H=180,padL=26,padR=12,padT=14,padB=28;
+  const data = entries.slice(-10);
+  const n = data.length;
+  const x = i => padL + (n>1 ? i*(W-padL-padR)/(n-1) : (W-padL-padR)/2);
+  const y = e => padT + (10-e)/9*(H-padT-padB);
+  let grid = '';
+  [10,7,4,1].forEach(v=>{
+    grid += '<line x1="'+padL+'" y1="'+y(v).toFixed(1)+'" x2="'+(W-padR)+'" y2="'+y(v).toFixed(1)+'" stroke="#eef1f7" stroke-width="1"/>'+
+            '<text x="'+(padL-6)+'" y="'+(y(v)+3.5).toFixed(1)+'" text-anchor="end" font-size="9" fill="#98a1b3" font-family="Inter,sans-serif">'+v+'</text>';
+  });
+  const pts = data.map((e,i)=>({x:x(i), y:y(e.energy), e:e.energy, d:e.date}));
+  const line = pts.map((p,i)=>(i?'L':'M')+p.x.toFixed(1)+' '+p.y.toFixed(1)).join(' ');
+  const area = line + ' L'+pts[pts.length-1].x.toFixed(1)+' '+(H-padB)+' L'+pts[0].x.toFixed(1)+' '+(H-padB)+' Z';
+  const labels = pts.map((p,i)=> (n>6 && i%2===1) ? '' :
+    '<text x="'+p.x.toFixed(1)+'" y="'+(H-9)+'" text-anchor="middle" font-size="8.5" fill="#98a1b3" font-family="Inter,sans-serif">'+esc(fmtShort(p.d))+'</text>').join('');
+  return '<svg class="pulse-chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="График энергии по неделям">'+
+    '<defs><linearGradient id="pg" x1="0" y1="0" x2="0" y2="1">'+
+      '<stop offset="0%" stop-color="#0033A0" stop-opacity=".22"/><stop offset="100%" stop-color="#0033A0" stop-opacity="0"/>'+
+    '</linearGradient></defs>'+ grid +
+    '<line x1="'+padL+'" y1="'+y(4).toFixed(1)+'" x2="'+(W-padR)+'" y2="'+y(4).toFixed(1)+'" stroke="#c07d13" stroke-width="1.2" stroke-dasharray="4 4" opacity=".7"/>'+
+    (n>1?'<path d="'+area+'" fill="url(#pg)"/>':'')+
+    (n>1?'<path d="'+line+'" fill="none" stroke="#0033A0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>':'')+
+    pts.map(p=>'<circle cx="'+p.x.toFixed(1)+'" cy="'+p.y.toFixed(1)+'" r="'+(p.e<=4?4.6:4)+'" fill="'+(p.e<=4?'#c07d13':'#0033A0')+'" stroke="#fff" stroke-width="2"/>').join('')+
+    labels+'</svg>';
+}
+
+/* ================= ЭКРАН: ПЛАН ================= */
+function renderPlan(){
+  const root = document.getElementById('root-plan');
+  const ps = planStats();
+  const C = 2*Math.PI*38;
+  let html =
+    '<div class="screen-head"><span class="eyebrow">Шаг 5</span><h1>План адаптации на 3 месяца</h1>'+
+    '<p>Три этапа: сентябрь, октябрь — ноябрь, декабрь. Отметки сохраняются в вашем браузере.</p></div>';
+
+  html += '<div class="card"><div class="ring-wrap">'+
+    '<svg class="ring" viewBox="0 0 96 96"><circle class="bg" cx="48" cy="48" r="38"/>'+
+    '<circle class="fg" cx="48" cy="48" r="38" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+(C*(1-ps.percent/100)).toFixed(1)+'" transform="rotate(-90 48 48)"/>'+
+    '<text x="48" y="53" text-anchor="middle" font-size="19" font-weight="800" fill="#0033A0" font-family="Inter,sans-serif">'+ps.percent+'%</text></svg>'+
+    '<div><div class="card-title">Общий прогресс</div><p class="card-sub tight">Выполнено '+ps.done+' из '+ps.total+' пунктов. Отмечайте только то, что действительно сделано.</p>'+
+    '<div class="btn-row mt12"><button class="btn btn-ghost btn-sm" data-act="planReset">Сбросить отметки</button></div></div></div></div>';
+
+  PLAN.forEach(st=>{
+    const ids = st.items.map((t,i)=>st.id+'-'+(i+1));
+    const done = ids.filter(id=>state.plan[id]).length;
+    const pct = Math.round(done/st.items.length*100);
+    html += '<div class="card"><div class="stage-head"><h3>'+esc(st.title)+'</h3><span class="pc">'+pct+'%</span></div>'+
+      '<p class="card-sub">'+esc(st.sub)+' · '+done+' из '+st.items.length+'</p>'+
+      '<div class="progress" style="margin-bottom:6px"><i style="width:'+pct+'%"></i></div>'+
+      st.items.map((t,i)=>{
+        const id = st.id+'-'+(i+1); const on = !!state.plan[id];
+        return '<label class="chk '+(on?'on':'')+'" data-act="planToggle" data-id="'+id+'">'+
+          '<input type="checkbox" '+(on?'checked':'')+' data-act="planToggle" data-id="'+id+'">'+
+          '<span class="box"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>'+
+          '<span class="txt">'+esc(t)+'</span></label>';
+      }).join('')+
+      '</div>';
+  });
+  html += '<p class="small muted" style="text-align:center">Пункты плана — это ориентиры, а не норматив. Если что-то не подходит под вашу ситуацию, это нормально.</p>';
+  root.innerHTML = html;
+}
+
+/* ================= ЭКРАН: КУРАТОРУ ================= */
+function emptySVG(){
+  return '<svg viewBox="0 0 200 130" aria-hidden="true">'+
+    '<ellipse cx="100" cy="118" rx="66" ry="7" fill="#EEF2FD"/>'+
+    '<path d="M40 42h34l9 12h60a8 8 0 018 8v44a8 8 0 01-8 8H48a8 8 0 01-8-8V50a8 8 0 018-8z" fill="#DDE5FA"/>'+
+    '<path d="M40 60h111v46a8 8 0 01-8 8H48a8 8 0 01-8-8z" fill="#EEF2FD"/>'+
+    '<g stroke="#0033A0" stroke-width="2" stroke-dasharray="5 5" opacity=".55" fill="none"><path d="M58 96V72M78 96V82M98 96V66M118 96V86"/></g>'+
+    '<path d="M52 100h74" stroke="#0033A0" stroke-width="2" opacity=".35" stroke-linecap="round"/>'+
+    '<circle cx="148" cy="44" r="15" fill="#fff" stroke="#0033A0" stroke-width="2.5" opacity=".9"/>'+
+    '<path d="M159 55l9 9" stroke="#0033A0" stroke-width="3" stroke-linecap="round" opacity=".9"/>'+
+    '</svg>';
+}
+
+function renderCurator(){
+  const root = document.getElementById('root-curator');
+  const files = state.curator;
+
+  let html =
+    '<div class="screen-head"><span class="eyebrow">Сводка</span><h1>Режим «Для куратора»</h1>'+
+    '<p>Загрузите JSON-файлы, которые студенты скачали в разделе «Мои данные». Обработка идёт локально в этом браузере, файлы никуда не отправляются.</p></div>';
+
+  html += '<div class="card"><div class="card-title">Загрузка файлов</div>'+
+    '<p class="card-sub">Формат — JSON, выгруженный этим приложением (поле app: «leti-navigator-pervokursnika»). Можно выбрать несколько файлов сразу.</p>'+
+    '<label class="drop" for="curFiles">'+svg('dl','')+' <b>Выбрать JSON-файлы</b><br><span class="small muted">Файлы остаются на этом устройстве</span>'+
+    '<input type="file" id="curFiles" accept=".json,application/json" multiple hidden></label>'+
+    (files.length ? '<div class="mt12"><div class="small muted" style="margin-bottom:6px">Загружено файлов: '+files.length+'</div>'+
+      files.map(f=>'<div class="file-item"><span class="nm">'+esc(f.fileName)+'</span><span class="meta">'+esc(f.anonymousId||'—')+'</span>'+
+      '<button class="icon-btn" data-act="curatorRemove" data-id="'+esc(f.uid)+'" aria-label="Удалить файл">'+svg('trash')+'</button></div>').join('')+
+      '<button class="btn btn-ghost btn-sm mt12" data-act="curatorClear">Очистить все загруженные данные</button></div>' : '')+
+    '</div>';
+
+  const recs = dedupe(files);
+
+  if(!recs.length){
+    html += '<div class="card"><div class="empty">'+emptySVG()+
+      '<h3>Данных пока нет</h3><p>Загрузите хотя бы один файл студента, чтобы увидеть распределение мотивов, среднюю энергию и число студентов в зоне риска. Демо-значения здесь не показываются.</p></div></div>';
+    html += '<div class="card"><div class="card-title">Что считается зоной риска</div>'+
+      '<ul class="clean small"><li>Два последних замера энергии в Pulse — 4 балла или ниже.</li>'+
+      '<li>Или ведущий мотив — «Избегание» либо «Ошибочные ожидания» с баллом 3,5 и выше.</li>'+
+      '<li>Эти правила задаёт само приложение при выгрузке файла (поле riskZone).</li></ul></div>';
+    root.innerHTML = html; bindFileInput(); return;
+  }
+
+  const counts = {}; ORDER.forEach(t=>counts[t]=0);
+  let noTest = 0;
+  let energySum = 0, energyN = 0, studentAvgSum = 0, studentAvgN = 0;
+  let riskIds = [], planSum = 0, planN = 0;
+
+  recs.forEach(r=>{
+    const mm = r.test && r.test.mainMotive && r.test.mainMotive.type;
+    if(mm && counts[mm]!==undefined) counts[mm]++; else noTest++;
+    const entries = (r.pulse && r.pulse.entries) || [];
+    entries.forEach(e=>{ if(typeof e.energy==='number'){ energySum+=e.energy; energyN++; } });
+    if(r.pulse && typeof r.pulse.avgEnergy === 'number'){ studentAvgSum += r.pulse.avgEnergy; studentAvgN++; }
+    if(r.pulse && r.pulse.riskZone) riskIds.push(r.anonymousId||'без ID');
+    if(r.plan && typeof r.plan.percent === 'number'){ planSum += r.plan.percent; planN++; }
+  });
+
+  const avgEnergy = energyN ? round1(energySum/energyN) : null;
+  const maxCount = Math.max(1, ...ORDER.map(t=>counts[t]));
+
+  html += '<div class="stats">'+
+    '<div class="stat"><div class="v">'+recs.length+'</div><div class="k">студентов в сводке</div></div>'+
+    '<div class="stat"><div class="v'+(avgEnergy===null?'':'')+'">'+(avgEnergy===null?'—':String(avgEnergy).replace('.',','))+'</div><div class="k">средняя энергия'+(energyN?' ('+energyN+' замеров)':' (нет замеров)')+'</div></div>'+
+    '<div class="stat"><div class="v '+(riskIds.length?'warn':'')+'">'+riskIds.length+'</div><div class="k">в зоне риска</div></div>'+
+    '<div class="stat"><div class="v">'+(planN?Math.round(planSum/planN)+'%':'—')+'</div><div class="k">средний прогресс плана</div></div>'+
+  '</div>';
+
+  html += '<div class="card"><div class="card-title">Распределение ведущих мотивов</div>'+
+    '<p class="card-sub">Сколько студентов имеют каждый мотив ведущим.'+(noTest?' '+noTest+' файл(ов) — без пройденного теста.':'')+'</p>'+
+    ORDER.map(t=>'<div class="bar-row"><div class="bar-top"><b>'+esc(MOTIVES[t].name)+'</b><span class="val'+(MOTIVES[t].risky?' risk':'')+'">'+counts[t]+' чел.</span></div>'+
+      '<div class="bar-track"><i class="bar-fill'+(MOTIVES[t].risky?' risk':'')+'" data-w="'+(counts[t]/maxCount*100)+'"></i></div></div>').join('')+
+    '</div>';
+
+  html += '<div class="card"><div class="card-title">Зона риска</div>'+
+    '<p class="card-sub">Правило: два последних замера энергии ≤ 4 или ведущий мотив — «Избегание» / «Ошибочные ожидания» с баллом ≥ 3,5.</p>'+
+    (riskIds.length
+      ? '<table class="summary">'+riskIds.map(id=>'<tr><td>Анонимный ID</td><td>'+esc(id)+'</td></tr>').join('')+'</table>'+
+        '<p class="small muted mt12">Связать ID с конкретным студентом можно только если он сам сообщил вам свой ID или код группы.</p>'
+      : '<p class="small" style="color:var(--ok);font-weight:600">Студентов в зоне риска в загруженных данных нет.</p>')+
+    '</div>';
+
+  const withGroup = recs.filter(r=>r.groupCode);
+  html += '<div class="card"><div class="card-title">Состав выборки</div>'+
+    '<table class="summary">'+
+      '<tr><td>Файлов загружено</td><td>'+files.length+'</td></tr>'+
+      '<tr><td>Уникальных студентов (по анонимному ID)</td><td>'+recs.length+'</td></tr>'+
+      '<tr><td>С прошли тест</td><td>'+recs.filter(r=>r.test&&r.test.completed).length+'</td></tr>'+
+      '<tr><td>С записями Pulse</td><td>'+recs.filter(r=>r.pulse&&r.pulse.count>0).length+'</td></tr>'+
+      '<tr><td>С указанным кодом группы</td><td>'+withGroup.length+'</td></tr>'+
+    '</table>'+
+    (withGroup.length ? '<div class="mt12">'+groupTable(withGroup)+'</div>' : '')+
+    '</div>';
+
+  html += '<div class="alert blue"><b>О приватности</b>Сводка строится только из тех файлов, которые студенты передали вам сами. Имена, контакты и текстовые заметки Pulse по умолчанию в файл не попадают — студент включает заметки отдельной галочкой при выгрузке.</div>';
+
+  root.innerHTML = html;
+  bindFileInput();
+}
+
+function groupTable(recs){
+  const g = {};
+  recs.forEach(r=>{ const k = r.groupCode; g[k]=g[k]||{n:0,risk:0,eSum:0,eN:0}; g[k].n++;
+    if(r.pulse&&r.pulse.riskZone) g[k].risk++;
+    if(r.pulse&&typeof r.pulse.avgEnergy==='number'){ g[k].eSum+=r.pulse.avgEnergy; g[k].eN++; } });
+  return '<div class="small muted" style="margin-bottom:6px">По кодам групп</div><table class="summary">'+
+    Object.keys(g).map(k=>'<tr><td>'+esc(k)+' · '+g[k].n+' чел.</td><td>'+(g[k].eN?'энергия '+String(round1(g[k].eSum/g[k].eN)).replace('.',','):'—')+' · риск '+g[k].risk+'</td></tr>').join('')+
+    '</table>';
+}
+
+function dedupe(files){
+  const m = new Map();
+  files.slice().sort((a,b)=>(a.loadedAt||0)-(b.loadedAt||0)).forEach(f=>{
+    const rec = f.data; const id = rec.anonymousId || ('file:'+f.uid);
+    m.set(id, Object.assign({}, rec, {anonymousId: rec.anonymousId || 'без ID'}));
+  });
+  return Array.from(m.values());
+}
+
+function bindFileInput(){
+  const inp = document.getElementById('curFiles');
+  if(!inp) return;
+  inp.addEventListener('change', ev=>{
+    const list = Array.from(ev.target.files||[]);
+    if(!list.length) return;
+    let ok=0, bad=0;
+    list.forEach(file=>{
+      const reader = new FileReader();
+      reader.onload = e=>{
+        try{
+          const data = JSON.parse(e.target.result);
+          const valid = data && (data.app==='leti-navigator-pervokursnika' || (data.test && data.test.scores));
+          if(!valid) throw new Error('bad format');
+          state.curator.push({uid:'f'+Date.now()+Math.random().toString(36).slice(2,7), fileName:file.name,
+            loadedAt:Date.now(), anonymousId:data.anonymousId||null, data:data});
+          ok++;
+        }catch(err){ bad++; }
+        finish();
+      };
+      reader.onerror = ()=>{ bad++; finish(); };
+      reader.readAsText(file);
+    });
+    let done=0;
+    function finish(){
+      done++;
+      if(done<list.length) return;
+      save('curator'); renderCurator(); animateBars();
+      if(bad) toast('Принято: '+ok+', не подошло: '+bad);
+      else toast('Загружено файлов: '+ok);
+    }
+    ev.target.value='';
+  });
+}
+
+/* ================= ЭКРАН: НАСТРОЙКИ ================= */
+function renderSettings(){
+  const root = document.getElementById('root-settings');
+  const st = state.settings;
+  root.innerHTML =
+    '<div class="screen-head"><span class="eyebrow">Данные</span><h1>Настройки и данные</h1>'+
+    '<p>Контакты для блока «Куда обратиться», анонимный ID, выгрузка результатов и удаление данных.</p></div>'+
+
+    '<div class="card"><div class="card-title">Контакты поддержки</div>'+
+      '<p class="card-sub">Используются в блоке «Куда обратиться» на экране Pulse. Хранятся только в этом браузере и не входят в файл для куратора.</p>'+
+      '<div class="set-row"><div class="k">Куратор академической группы</div><div class="d">ФИО, телефон, почта или мессенджер — как вам удобно</div>'+
+        '<input class="field" id="setCurator" value="'+esc(st.curator)+'" placeholder="Например: Иванова Мария Петровна, +7 …, почта…"></div>'+
+      '<div class="set-row"><div class="k">Деканат</div><div class="d">Телефон, кабинет, часы приёма</div>'+
+        '<input class="field" id="setDean" value="'+esc(st.dean)+'" placeholder="Например: корпус 1, каб. 1234, тел. …"></div>'+
+      '<div class="set-row"><div class="k">Психологическая служба</div><div class="d">Если не знаете контакт — уточните у куратора или в деканате, какие службы поддержки работают в университете</div>'+
+        '<input class="field" id="setPsych" value="'+esc(st.psych)+'" placeholder="Например: телефон / почта / ссылка на запись"></div>'+
+      '<div class="set-row"><div class="k">Код группы <span class="muted" style="font-weight:500">(необязательно)</span></div><div class="d">Попадает в выгружаемый файл и помогает куратору группировать данные. ФИО указывать не нужно.</div>'+
+        '<input class="field" id="setGroup" value="'+esc(st.group)+'" placeholder="Например: 1234"></div>'+
+      '<button class="btn btn-primary btn-block mt12" data-act="settingsSave">Сохранить</button></div>'+
+
+    '<div class="card"><div class="card-title">Анонимный идентификатор</div>'+
+      '<p class="card-sub">По нему куратор отличает ваши данные от данных других студентов. ФИО и контакты в файл не попадают.</p>'+
+      '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span class="id-chip">'+esc(state.anonId)+'</span>'+
+      '<button class="btn btn-ghost btn-sm" data-act="regenId">Сменить ID</button></div></div>'+
+
+    exportCard()+
+
+    '<div class="card"><div class="card-title">Хранение данных</div>'+
+      '<p class="card-sub">Все данные приложения находятся в localStorage этого браузера: ответы теста, записи Pulse, отметки плана, прочитанные дисциплины, контакты и файлы, загруженные в режиме куратора.</p>'+
+      '<ul class="clean small"><li>Сервера и базы данных у приложения нет — ничего не отправляется автоматически.</li>'+
+      '<li>Очистка данных сайта или приватный режим могут удалить всё безвозвратно.</li>'+
+      '<li>На другом устройстве или в другом браузере этих данных не будет.</li></ul></div>'+
+
+    '<div class="card" style="border-color:#f0cfca"><div class="card-title" style="color:var(--danger)">Удалить мои данные</div>'+
+      '<p class="card-sub">Будут удалены ответы теста, результат, записи Pulse, отметки плана, контакты и загруженные файлы куратора. Действие необратимо.</p>'+
+      (ui.wipe
+        ? '<div class="btn-row"><button class="btn btn-danger" data-act="wipeConfirm">Да, удалить всё</button><button class="btn btn-ghost" data-act="wipeCancel">Отмена</button></div>'
+        : '<button class="btn btn-danger" data-act="wipe">'+svg('trash')+'Удалить мои данные</button>')+
+      '</div>'+
+    '<p class="small muted" style="text-align:center">Демо-версия «Навигатора первокурсника» для кафедры ИТП.</p>';
+}
+
+/* ================= СОГЛАСИЕ ================= */
+function initGate(){
+  const gate = document.getElementById('gate');
+  const shell = document.getElementById('shell');
+  const box = document.getElementById('agreeBox');
+  const btn = document.getElementById('agreeBtn');
+  const label = document.getElementById('agreeLabel');
+  if(state.consent && state.consent.accepted){
+    gate.classList.add('hidden'); shell.setAttribute('aria-hidden','false'); return;
+  }
+  gate.classList.remove('hidden'); shell.setAttribute('aria-hidden','true');
+  label.addEventListener('click', ()=> setTimeout(()=>label.classList.toggle('on', box.checked),0));
+  box.addEventListener('change', ()=>{ btn.disabled = !box.checked; label.classList.toggle('on', box.checked); });
+  btn.addEventListener('click', ()=>{
+    if(!box.checked) return;
+    state.consent = {accepted:true, at:new Date().toISOString()};
+    save('consent');
+    gate.classList.add('hidden'); shell.setAttribute('aria-hidden','false');
+    go('test');
+    toast('Согласие сохранено в вашем браузере');
+  });
+}
+
+/* ================= ДЕЙСТВИЯ ================= */
+document.addEventListener('click', ev=>{
+  const el = ev.target.closest('[data-act]');
+  if(!el) return;
+  if(el.tagName==='INPUT') return;
+  const act = el.dataset.act;
+
+  if(act==='goto'){ go(el.dataset.screen); return; }
+
+  if(act==='startTest'){
+    if(isTestDone()){ state.test = {answers:{}, completedAt:null, started:true}; save('test'); }
+    else { state.test.started = true; save('test'); }
+    ui.q = 0; renderTest(); window.scrollTo({top:0,behavior:'smooth'}); return;
+  }
+  if(act==='answer'){
+    const q = QUESTIONS[Math.min(ui.q, QUESTIONS.length-1)];
+    state.test.answers[q.id] = parseInt(el.dataset.val,10);
+    save('test'); renderTest(); return;
+  }
+  if(act==='qBack'){ if(ui.q>0){ ui.q--; renderTest(); } return; }
+  if(act==='qNext'){
+    if(ui.q < QUESTIONS.length-1){ ui.q++; renderTest(); window.scrollTo({top:0,behavior:'smooth'}); }
+    else {
+      state.test.completedAt = new Date().toISOString();
+      save('test'); go('result'); toast('Готово — ваш профиль построен');
+    }
+    return;
+  }
+  if(act==='retake'){
+    state.test = {answers:{}, completedAt:null, started:true}; save('test'); ui.q=0; go('test'); return;
+  }
+
+  if(act==='mapSelect'){ ui.disc = el.dataset.key; renderMap(); return; }
+  if(act==='mapToggleRead'){
+    const k = el.dataset.key; const i = state.mapRead.indexOf(k);
+    if(i>=0) state.mapRead.splice(i,1); else state.mapRead.push(k);
+    save('mapRead'); renderMap(); return;
+  }
+
+  if(act==='pulseSave'){ savePulse(); return; }
+  if(act==='pulseDelete'){
+    state.pulse = state.pulse.filter(e=>e.id!==el.dataset.id);
+    save('pulse'); renderPulse(); toast('Замер удалён'); return;
+  }
+
+  if(act==='planReset'){
+    state.plan = {}; save('plan'); renderPlan(); toast('Отметки сброшены'); return;
+  }
+
+  if(act==='curatorClear'){
+    state.curator = []; save('curator'); renderCurator(); toast('Загруженные данные очищены'); return;
+  }
+  if(act==='curatorRemove'){
+    state.curator = state.curator.filter(f=>f.uid!==el.dataset.id);
+    save('curator'); renderCurator(); animateBars(); return;
+  }
+
+  if(act==='exportDownload'){ exportJSON(); return; }
+  if(act==='exportCopy'){ copyForCurator(); return; }
+
+  if(act==='settingsSave'){
+    state.settings = {
+      curator: (document.getElementById('setCurator').value||'').trim(),
+      dean: (document.getElementById('setDean').value||'').trim(),
+      psych: (document.getElementById('setPsych').value||'').trim(),
+      group: (document.getElementById('setGroup').value||'').trim()
+    };
+    save('settings'); toast('Контакты сохранены в этом браузере'); return;
+  }
+  if(act==='regenId'){
+    state.anonId = makeId(); save('anonId'); renderSettings(); toast('Новый анонимный ID: '+state.anonId); return;
+  }
+  if(act==='wipe'){ ui.wipe = true; renderSettings(); return; }
+  if(act==='wipeCancel'){ ui.wipe = false; renderSettings(); return; }
+  if(act==='wipeConfirm'){
+    ['consent','test','plan','pulse','settings','mapRead','anonId','curatorFiles'].forEach(k=>Store.del(k));
+    state.consent=null; state.test={answers:{},completedAt:null,started:false}; state.plan={};
+    state.pulse=[]; state.settings={curator:'',dean:'',psych:'',group:''}; state.mapRead=[]; state.curator=[];
+    state.anonId = makeId(); Store.set('anonId', state.anonId);
+    ui.wipe=false; ui.q=0;
+    document.getElementById('gate').classList.remove('hidden');
+    document.getElementById('shell').setAttribute('aria-hidden','true');
+    document.getElementById('agreeBox').checked=false;
+    document.getElementById('agreeBtn').disabled=true;
+    document.getElementById('agreeLabel').classList.remove('on');
+    toast('Все данные удалены');
+    return;
+  }
+});
+
+/* чекбоксы плана и галочка экспорта — по change/click на input */
+document.addEventListener('change', ev=>{
+  const el = ev.target;
+  if(el.type==='checkbox' && el.dataset.act==='planToggle'){
+    const id = el.dataset.id;
+    if(el.checked) state.plan[id]=true; else delete state.plan[id];
+    save('plan'); renderPlan(); return;
+  }
+  if(el.type==='checkbox' && el.dataset.act==='exportNotes'){
+    ui.exportNotes = el.checked;
+    const wrap = el.closest('.chk'); if(wrap) wrap.classList.toggle('on', el.checked);
+    return;
+  }
+});
+
+function savePulse(){
+  const range = document.getElementById('eRange');
+  const note = document.getElementById('eNote');
+  if(!range) return;
+  const energy = parseInt(range.value,10);
+  const now = new Date();
+  const week = isoWeekKey(now);
+  const entry = {
+    id: 'p'+now.getTime().toString(36)+Math.random().toString(36).slice(2,5),
+    ts: now.getTime(),
+    date: now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0'),
+    week: week, energy: energy, note: (note.value||'').trim()
+  };
+  const idx = state.pulse.findIndex(e=>e.week===week);
+  if(idx>=0){ entry.id = state.pulse[idx].id; state.pulse[idx] = entry; toast('Замер за эту неделю обновлён'); }
+  else { state.pulse.push(entry); toast('Замер сохранён'); }
+  save('pulse');
+  renderPulse();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ================= СТАРТ ================= */
+buildNav();
+initGate();
+go('test');
+</script>
+</body>
+</html>
